@@ -1,7 +1,7 @@
 /* `meta.stickerPack` metadata: which bot and which pack part a `.tgs` came from.
  * Read without building the animation, mirroring the Swift host's StickerPackRef. */
 
-namespace Tvg {
+namespace Glottie {
 
 public class PackRef {
     public string pack = "";
@@ -17,7 +17,7 @@ public class PackRef {
         return "/pack %s".printf (part);
     }
 
-    public static PackRef? from_file (string path) throws TvgError {
+    public static PackRef? from_file (string path) throws GlottieError {
         uint8[] data = Lottie.read_bytes (path);
         uint8[] json;
         try {
@@ -25,7 +25,7 @@ public class PackRef {
                 ? Inflate.gunzip (data, 1 << 20)
                 : data;
         } catch (InflateError e) {
-            throw new TvgError.INFLATE ("%s", e.message);
+            throw new GlottieError.INFLATE ("%s", e.message);
         }
         var text = new GLib.StringBuilder.sized (json.length + 1);
         for (int i = 0; i < json.length; i++) {

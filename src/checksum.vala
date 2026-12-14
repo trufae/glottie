@@ -1,6 +1,6 @@
 /* CRC-32 / Adler-32 and a stable 64-bit content hash used for cache keys. */
 
-namespace Tvg {
+namespace Glottie {
 
 public class Checksum {
     private static uint32[]? crc_table = null;

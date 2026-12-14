@@ -2,7 +2,7 @@
  * dashing and trim paths. Everything returns device-space polylines that the
  * Rasterizer can consume. */
 
-namespace Tvg {
+namespace Glottie {
 
 public class Painter {
     private const double kappa = 0.5522847498307936;

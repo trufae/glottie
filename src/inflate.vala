@@ -2,7 +2,7 @@
  * Stored, fixed-Huffman and dynamic-Huffman blocks; output capped by the caller.
  * Written as a port of the classic canonical-Huffman decode loop, no zlib. */
 
-namespace Tvg {
+namespace Glottie {
 
 public errordomain InflateError {
     FORMAT,

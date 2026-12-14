@@ -2,7 +2,7 @@
  * small, so a linear scan beats a hash table and keeps insertion order stable),
  * strings are decoded to UTF-8, numbers to double. No external dependency. */
 
-namespace Tvg {
+namespace Glottie {
 
 public errordomain JsonError {
     SYNTAX,

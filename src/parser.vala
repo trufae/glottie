@@ -2,7 +2,7 @@
  * (gzip member, 1 MB expanded, layer/shape/depth caps, no repeaters, no image
  * assets, no expression strings). */
 
-namespace Tvg {
+namespace Glottie {
 
 public class LottieLimits {
     /** Packed `.tgs` size cap. Real Telegram stickers stay under 64 KiB. */
@@ -28,14 +28,14 @@ public class LottieLimits {
 }
 
 public class Lottie {
-    /** Gunzip + parse + validate. Throws `TvgError` with a reason when refused. */
-    public static Animation from_bytes (uint8[] packed, LottieLimits? limits = null) throws TvgError {
+    /** Gunzip + parse + validate. Throws `GlottieError` with a reason when refused. */
+    public static Animation from_bytes (uint8[] packed, LottieLimits? limits = null) throws GlottieError {
         unowned LottieLimits lim = limits ?? default_limits ();
         if (packed.length == 0) {
-            throw new TvgError.LOTTIE ("empty sticker");
+            throw new GlottieError.LOTTIE ("empty sticker");
         }
         if (packed.length > lim.max_file_bytes) {
-            throw new TvgError.LOTTIE ("packed size %d exceeds %d", packed.length, lim.max_file_bytes);
+            throw new GlottieError.LOTTIE ("packed size %d exceeds %d", packed.length, lim.max_file_bytes);
         }
         uint8[] json;
         try {
@@ -43,24 +43,24 @@ public class Lottie {
                 ? Inflate.gunzip (packed, lim.max_json_bytes)
                 : (uint8[]) packed;
         } catch (InflateError e) {
-            throw new TvgError.INFLATE ("%s", e.message);
+            throw new GlottieError.INFLATE ("%s", e.message);
         }
         string text = bytes_to_string (json);
         return from_json_text (text, lim, Checksum.content_hash (json));
     }
 
-    public static Animation from_json_text (string text, LottieLimits? limits = null, uint64 hash = 0) throws TvgError {
+    public static Animation from_json_text (string text, LottieLimits? limits = null, uint64 hash = 0) throws GlottieError {
         unowned LottieLimits lim = limits ?? default_limits ();
         Json root;
         try {
             root = Json.parse (text);
         } catch (JsonError e) {
-            throw new TvgError.JSON ("%s", e.message);
+            throw new GlottieError.JSON ("%s", e.message);
         }
         var check = new PlainCheck (lim);
         check.walk (root, 0);
         if (check.reason != null) {
-            throw new TvgError.LOTTIE ("%s", check.reason);
+            throw new GlottieError.LOTTIE ("%s", check.reason);
         }
 
         var anim = new Animation ();
@@ -73,16 +73,16 @@ public class Lottie {
         anim.out_point = root.num ("op", 0);
         anim.content_hash = hash;
         if (anim.width <= 0 || anim.height <= 0 || anim.width > lim.max_side || anim.height > lim.max_side) {
-            throw new TvgError.LOTTIE ("bad canvas %gx%g", anim.width, anim.height);
+            throw new GlottieError.LOTTIE ("bad canvas %gx%g", anim.width, anim.height);
         }
         if (anim.out_point <= anim.in_point) {
-            throw new TvgError.LOTTIE ("empty timeline");
+            throw new GlottieError.LOTTIE ("empty timeline");
         }
         if (anim.framerate <= 0 || anim.framerate > lim.max_framerate) {
-            throw new TvgError.LOTTIE ("bad framerate %g", anim.framerate);
+            throw new GlottieError.LOTTIE ("bad framerate %g", anim.framerate);
         }
         if (anim.out_point - anim.in_point > lim.max_frames || anim.duration > lim.max_duration) {
-            throw new TvgError.LOTTIE ("sticker too long");
+            throw new GlottieError.LOTTIE ("sticker too long");
         }
 
         anim.root.width = anim.width;
@@ -110,26 +110,26 @@ public class Lottie {
 
         anim.count_limits ();
         if (anim.layer_count > lim.max_layers) {
-            throw new TvgError.LOTTIE ("too many layers (%d)", anim.layer_count);
+            throw new GlottieError.LOTTIE ("too many layers (%d)", anim.layer_count);
         }
         if (anim.shape_count > lim.max_shapes) {
-            throw new TvgError.LOTTIE ("too many shapes (%d)", anim.shape_count);
+            throw new GlottieError.LOTTIE ("too many shapes (%d)", anim.shape_count);
         }
         return anim;
     }
 
-    public static Animation from_file (string path, LottieLimits? limits = null) throws TvgError {
+    public static Animation from_file (string path, LottieLimits? limits = null) throws GlottieError {
         return from_bytes (read_bytes (path), limits);
     }
 
     /** Raw file bytes; gzip content must not go through a UTF-8 string. */
-    public static uint8[] read_bytes (string path) throws TvgError {
+    public static uint8[] read_bytes (string path) throws GlottieError {
         string text;
         size_t length = 0;
         try {
             FileUtils.get_contents (path, out text, out length);
         } catch (FileError e) {
-            throw new TvgError.IO ("%s", e.message);
+            throw new GlottieError.IO ("%s", e.message);
         }
         int count = (int) length;
         var data = new uint8[count];

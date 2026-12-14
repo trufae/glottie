@@ -1,7 +1,7 @@
 /* Small allocation-light containers and 2D geometry shared by the parser,
  * the rasterizer and the renderer. GLib only, no Gee, no C++. */
 
-namespace Tvg {
+namespace Glottie {
 
 /** Growable double buffer; the workhorse for flattened polylines and spans. */
 public class DblBuf {

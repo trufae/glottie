@@ -1,16 +1,16 @@
 /* Command line front end: info, render one frame, render a frame sequence. */
 
-using Tvg;
+using Glottie;
 
 int usage () {
     stderr.printf ("""
-libtvg — standalone Lottie/.tgs renderer
+glottie — standalone Lottie/.tgs renderer
 
 usage:
-  tvg info <file.tgs>
-  tvg render <file.tgs> [-o out.png] [-s 512] [-f 0] [--raw out.rgba]
-  tvg frames <file.tgs> [-o DIR] [-s 256] [-n 0] [--fps 30]
-  tvg probe <file.tgs> [-s 512] [-f 0] -x X -y Y
+  glottie info <file.tgs>
+  glottie render <file.tgs> [-o out.png] [-s 512] [-f 0] [--raw out.rgba]
+  glottie frames <file.tgs> [-o DIR] [-s 256] [-n 0] [--fps 30]
+  glottie probe <file.tgs> [-s 512] [-f 0] -x X -y Y
 
 options:
   -f, --frame N     frame number (float allowed), default 0
@@ -59,8 +59,8 @@ int main (string[] args) {
     Animation animation;
     try {
         animation = Lottie.from_file (path, limits);
-    } catch (TvgError e) {
-        stderr.printf ("tvg: %s: %s\n", path, e.message);
+    } catch (GlottieError e) {
+        stderr.printf ("glottie: %s: %s\n", path, e.message);
         return 1;
     }
 
@@ -123,7 +123,7 @@ int main (string[] args) {
         if (args[i] == "--permissive") {
             continue;
         }
-        stderr.printf ("tvg: unknown argument '%s'\n", args[i]);
+        stderr.printf ("glottie: unknown argument '%s'\n", args[i]);
         return usage ();
     }
 
@@ -137,11 +137,11 @@ int main (string[] args) {
         stdout.printf ("layers:    %d\n", animation.layer_count);
         stdout.printf ("shapes:    %d\n", animation.shape_count);
         stdout.printf ("comps:     %u\n", animation.assets.length ());
-        stdout.printf ("hash:      %s\n", Tvg.Checksum.hex64 (animation.content_hash));
+        stdout.printf ("hash:      %s\n", Glottie.Checksum.hex64 (animation.content_hash));
         PackRef? pack = null;
         try {
             pack = PackRef.from_file (path);
-        } catch (TvgError e) {
+        } catch (GlottieError e) {
             pack = null;
         }
         if (pack != null) {
@@ -165,7 +165,7 @@ int main (string[] args) {
             try {
                 FileUtils.set_contents (raw_output, (string) rgba, rgba.length);
             } catch (FileError e) {
-                stderr.printf ("tvg: %s\n", e.message);
+                stderr.printf ("glottie: %s\n", e.message);
                 return 1;
             }
         }
@@ -176,7 +176,7 @@ int main (string[] args) {
             try {
                 FileUtils.set_contents (output, (string) rgba, rgba.length);
             } catch (FileError e) {
-                stderr.printf ("tvg: %s\n", e.message);
+                stderr.printf ("glottie: %s\n", e.message);
                 return 1;
             }
         } else {
@@ -184,7 +184,7 @@ int main (string[] args) {
             try {
                 FileUtils.set_contents (output, (string) png, png.length);
             } catch (FileError e) {
-                stderr.printf ("tvg: %s\n", e.message);
+                stderr.printf ("glottie: %s\n", e.message);
                 return 1;
             }
         }
@@ -197,7 +197,7 @@ int main (string[] args) {
         try {
             DirUtils.create_with_parents (dir, 493);
         } catch (FileError e) {
-            stderr.printf ("tvg: %s\n", e.message);
+            stderr.printf ("glottie: %s\n", e.message);
             return 1;
         }
         double step = fps > 0 ? animation.framerate / fps : 1.0;
@@ -214,7 +214,7 @@ int main (string[] args) {
             try {
                 FileUtils.set_contents (file, (string) png, png.length);
             } catch (FileError e) {
-                stderr.printf ("tvg: %s\n", e.message);
+                stderr.printf ("glottie: %s\n", e.message);
                 return 1;
             }
         }
@@ -229,7 +229,7 @@ int main (string[] args) {
         var renderer = new Renderer (animation, size);
         var fb = renderer.render (frame);
         if (probe_x >= fb.width || probe_y >= fb.height) {
-            stderr.printf ("tvg: probe out of bounds\n");
+            stderr.printf ("glottie: probe out of bounds\n");
             return 1;
         }
         uint32 p = fb.pixels[probe_y * fb.width + probe_x];

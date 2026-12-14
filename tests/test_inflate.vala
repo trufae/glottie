@@ -1,4 +1,4 @@
-using Tvg;
+using Glottie;
 
 int failures = 0;
 
@@ -45,7 +45,7 @@ uint8[] gzip_stored (uint8[] payload, bool with_name) {
         }
         offset += block;
     }
-    uint32 crc = Tvg.Checksum.crc32 (payload);
+    uint32 crc = Glottie.Checksum.crc32 (payload);
     for (int shift = 0; shift < 32; shift += 8) {
         out[len++] = (uint8) ((crc >> shift) & 0xFF);
     }
@@ -79,7 +79,7 @@ int main () {
         uint8[] data;
         try {
             data = Lottie.read_bytes ("fixtures/hello.tgs");
-        } catch (TvgError e) {
+        } catch (GlottieError e) {
             stderr.printf ("FAIL reading fixture: %s\n", e.message);
             return 1;
         }

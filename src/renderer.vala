@@ -2,7 +2,7 @@
  * fill/stroke/gradient paint, masks and track mattes, composited into a
  * premultiplied ARGB frame buffer. */
 
-namespace Tvg {
+namespace Glottie {
 
 public class Renderer {
     public Animation animation;
@@ -652,7 +652,7 @@ public class Sticker {
         this.animation = animation;
     }
 
-    public static Sticker? load (string path, LottieLimits? limits = null) throws TvgError {
+    public static Sticker? load (string path, LottieLimits? limits = null) throws GlottieError {
         var anim = Lottie.from_file (path, limits);
         return anim == null ? null : new Sticker (anim);
     }

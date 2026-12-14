@@ -1,6 +1,6 @@
 <div align="center">
 
-# libtvg
+# glottie
 
 **A tiny, GLib-only Lottie + Telegram `.tgs` renderer written in Vala.**
 
@@ -24,7 +24,7 @@ JSON that describes a composition: layers, bezier shapes, transforms, keyframes,
 fills, strokes and gradients. Telegram's animated stickers (`.tgs`) are simply that JSON,
 gzip-compressed, with a small `meta.stickerPack` block on top.
 
-`libtvg` implements that format from scratch:
+`glottie` implements that format from scratch:
 
 - a hand-written **JSON parser** and **DEFLATE/gzip inflater**
 - a **bezier flattener**, stroker and trim-path engine
@@ -74,7 +74,7 @@ A minimal Lottie document looks like this:
 }
 ```
 
-`libtvg` reads the root composition, its `assets` comps, and the layer/shape tree underneath.
+`glottie` reads the root composition, its `assets` comps, and the layer/shape tree underneath.
 Properties are either static values or keyframe arrays (`"a": 1`), evaluated at a frame number.
 Paths use the usual Lottie vertex encoding (`v`, `i`, `o`, `c`).
 
@@ -101,36 +101,36 @@ meson test -C build --print-errorlogs
 
 The build produces:
 
-- `build/src/libtvg.so` / `libtvg.dylib` — the renderer library (`.a` with `--default-library=static`)
-- `build/src/libtvg.h` and `libtvg.vapi` — generated C header and Vala API
-- `build/src/tvg` — the command-line front end
+- `build/src/glottie.so` / `glottie.dylib` — the renderer library (`.a` with `--default-library=static`)
+- `build/src/glottie.h` and `glottie.vapi` — generated C header and Vala API
+- `build/src/glottie` — the command-line front end
 
 ## Command line
 
 ```text
-tvg info   <file.tgs>
-tvg render <file.tgs> [-o out.png] [-s 512] [-f 0] [--raw out.rgba]
-tvg frames <file.tgs> [-o DIR] [-s 256] [-n 0] [--fps 30]
-tvg probe  <file.tgs> [-s 512] [-f 0] -x X -y Y
+glottie info   <file.tgs>
+glottie render <file.tgs> [-o out.png] [-s 512] [-f 0] [--raw out.rgba]
+glottie frames <file.tgs> [-o DIR] [-s 256] [-n 0] [--fps 30]
+glottie probe  <file.tgs> [-s 512] [-f 0] -x X -y Y
 ```
 
 Examples:
 
 ```sh
 # Inspect canvas, timing, layer counts, content hash and sticker-pack metadata
-./build/src/tvg info tests/fixtures/hello.tgs
+./build/src/glottie info tests/fixtures/hello.tgs
 
 # Render frame 0 at 512x512
-./build/src/tvg render tests/fixtures/gradient.tgs -o gradient.png
+./build/src/glottie render tests/fixtures/gradient.tgs -o gradient.png
 
 # Render a 30 fps sequence into ./frames
-./build/src/tvg frames tests/fixtures/animated.tgs -o frames --fps 30
+./build/src/glottie frames tests/fixtures/animated.tgs -o frames --fps 30
 
 # Read one pixel as R G B A
-./build/src/tvg probe tests/fixtures/circle-stroke.tgs -x 256 -y 256
+./build/src/glottie probe tests/fixtures/circle-stroke.tgs -x 256 -y 256
 
 # Lift the Telegram-oriented size/layer budgets for large Lottie files
-./build/src/tvg render big.json --permissive -s 1024
+./build/src/glottie render big.json --permissive -s 1024
 ```
 
 `render` writes PNG by default; a `.rgba` or `.raw` output path writes straight
@@ -141,13 +141,13 @@ row-major, top-down RGBA bytes instead. `probe` prints `R G B A` in 0–255.
 The public API is plain Vala (and therefore plain C via the generated header):
 
 ```vala
-using Tvg;
+using Glottie;
 
 int main (string[] args) {
     Animation animation;
     try {
         animation = Lottie.from_file ("sticker.tgs");
-    } catch (TvgError e) {
+    } catch (GlottieError e) {
         stderr.printf ("cannot load: %s\n", e.message);
         return 1;
     }
@@ -177,7 +177,7 @@ Lower-level pieces can also be used on their own: `Json` for parsing, `Inflate` 
 
 ## Safety budgets
 
-Telegram stickers are small, so `libtvg` refuses anything that looks like a decompression bomb
+Telegram stickers are small, so `glottie` refuses anything that looks like a decompression bomb
 or a pathological scene **before** the animation model is built:
 
 | Limit | Default |
@@ -210,7 +210,7 @@ expression strings up front.
 | `src/renderer.vala` | Comps, transforms, masks, mattes, compositing |
 | `src/png.vala` | PNG container + zlib stream writer |
 | `src/meta.vala` | `meta.stickerPack` reader |
-| `src/main.vala` | `tvg` CLI |
+| `src/main.vala` | `glottie` CLI |
 
 Rendering is intentionally CPU-only: 16 vertical subsamples per pixel row plus exact
 horizontal span coverage. That is more than enough for 512 px stickers and keeps the
@@ -228,7 +228,7 @@ meson test -C build --print-errorlogs
 
 ## Status
 
-`libtvg` targets the subset of Lottie that Telegram stickers actually use. It is a renderer,
+`glottie` targets the subset of Lottie that Telegram stickers actually use. It is a renderer,
 not an authoring tool, and it does not attempt pixel-perfect parity with the official
 `lottie-web` renderer. Contributions that shrink the gap — or the code — are welcome.
 

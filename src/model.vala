@@ -1,9 +1,9 @@
 /* Lottie data model: animated properties with bezier easing, shape paths,
  * shape items, layers, comps. Evaluation only; parsing lives in parser.vala. */
 
-namespace Tvg {
+namespace Glottie {
 
-public errordomain TvgError {
+public errordomain GlottieError {
     IO,
     INFLATE,
     JSON,

@@ -1,4 +1,4 @@
-using Tvg;
+using Glottie;
 
 int failures = 0;
 
@@ -14,7 +14,7 @@ int main () {
     PackRef? pack = null;
     try {
         pack = PackRef.from_file ("fixtures/packed.tgs");
-    } catch (TvgError e) {
+    } catch (GlottieError e) {
         stderr.printf ("FAIL reading packed.tgs: %s\n", e.message);
         return 1;
     }
@@ -37,7 +37,7 @@ int main () {
     bool refused = false;
     try {
         Lottie.from_file ("fixtures/repeater.tgs");
-    } catch (TvgError e) {
+    } catch (GlottieError e) {
         refused = true;
     }
     check (refused, "repeater sticker refused");
@@ -45,7 +45,7 @@ int main () {
     refused = false;
     try {
         Lottie.from_bytes (new uint8[0]);
-    } catch (TvgError e) {
+    } catch (GlottieError e) {
         refused = true;
     }
     check (refused, "empty input refused");
@@ -53,7 +53,7 @@ int main () {
     refused = false;
     try {
         Lottie.from_bytes (new uint8[200 * 1024]);
-    } catch (TvgError e) {
+    } catch (GlottieError e) {
         refused = true;
     }
     check (refused, "oversized input refused");
@@ -67,7 +67,7 @@ int main () {
     try {
         animation = Lottie.from_json_text (
             """{"w":64,"h":64,"fr":30,"ip":0,"op":30,"layers":[]}""");
-    } catch (TvgError e) {
+    } catch (GlottieError e) {
         stderr.printf ("FAIL plain json: %s\n", e.message);
         return 1;
     }

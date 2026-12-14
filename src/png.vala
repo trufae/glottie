@@ -1,7 +1,7 @@
 /* PNG writer with a stored-block zlib stream. Enough for CLI output and test
  * fixtures; PNG's DEFLATE is optional compression, so no compressor needed. */
 
-namespace Tvg {
+namespace Glottie {
 
 internal class ByteBuilder {
     private uint8* data = null;

@@ -2,7 +2,7 @@
  * 16 vertical subsamples per pixel row and exact horizontal span coverage,
  * which is plenty for 512 px stickers and costs nothing on a modern CPU. */
 
-namespace Tvg {
+namespace Glottie {
 
 public enum FillRule {
     NON_ZERO,

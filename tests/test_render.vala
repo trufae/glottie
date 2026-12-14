@@ -1,4 +1,4 @@
-using Tvg;
+using Glottie;
 
 int failures = 0;
 
@@ -32,7 +32,7 @@ void check_color (FrameBuffer fb, int x, int y, double er, double eg, double eb,
     }
 }
 
-Animation load (string name) throws TvgError {
+Animation load (string name) throws GlottieError {
     return Lottie.from_file ("fixtures/" + name);
 }
 

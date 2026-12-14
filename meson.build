@@ -1,4 +1,4 @@
-project('libtvg', ['vala', 'c'], version: '0.1.0',
+project('glottie', ['vala', 'c'], version: '0.1.0',
   meson_version: '>= 0.59',
   default_options: ['warning_level=2', 'optimization=2'])
 
